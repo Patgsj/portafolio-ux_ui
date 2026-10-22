@@ -1,0 +1,4 @@
+# La clave de envío no se sirve nunca
+<Files "config.php">
+  Require all denied
+</Files>

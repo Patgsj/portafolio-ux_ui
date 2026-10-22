@@ -11,6 +11,16 @@ const scrollTo = (id: string, behavior: ScrollBehavior = "smooth") => {
   document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : behavior });
 };
 
+/** Lleva al cuadro del mensaje de contacto (con su etiqueta bajo el menú fijo) y deja el cursor ahí. */
+const irAlMensaje = (behavior: ScrollBehavior = "smooth") => {
+  const campo = document.getElementById("mensaje-contacto");
+  if (!campo) return scrollTo("contact", behavior);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  campo.focus({ preventScroll: true });
+  const y = campo.getBoundingClientRect().top + window.scrollY - 60 - 48; // menú de 60px + la etiqueta «Tu mensaje»
+  window.scrollTo({ top: y, behavior: reduced ? "auto" : behavior });
+};
+
 // ─── useInView ───────────────────────────────────────────────────────────────
 function useInView(threshold = 0.1) {
   const ref = useRef<HTMLDivElement>(null);
@@ -1717,8 +1727,76 @@ function Experience() {
 }
 
 // ─── CTA ──────────────────────────────────────────────────────────────────────
+const CONTACTO_WHATSAPP = "56966640562";
+const CONTACTO_CORREO = "patricio.gsj@gmail.com";
+/** Cuántas líneas ocupa el mensaje en la carta del sobre (0 a 6). */
+const lineasCarta = (texto: string) => Math.min(6, Math.ceil(texto.trim().length / 30));
+
 function CTA() {
   const { ref, visible } = useInView(0.1);
+  const sobreRef = useRef<HTMLIFrameElement>(null);
+  const mensajeRef = useRef<HTMLTextAreaElement>(null);
+  const [mensaje, setMensaje] = useState("");
+  const [contacto, setContacto] = useState("");
+  const [trampa, setTrampa] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState("");
+
+  // El sobre vive en un iframe y expone set(líneas) y send().
+  const sobre = () =>
+    (sobreRef.current?.contentWindow as (Window & { hairline?: { figure?: { set: (n: number) => void; send: () => void } } }) | null)
+      ?.hairline?.figure;
+
+  const escribir = (texto: string) => {
+    setMensaje(texto);
+    setAviso("");
+    sobre()?.set(lineasCarta(texto));
+  };
+
+  const enviar = async (canal: "whatsapp" | "correo") => {
+    const texto = mensaje.trim();
+    if (!texto) {
+      setAviso("Escribe tu mensaje primero.");
+      irAlMensaje();
+      return;
+    }
+    if (canal === "whatsapp") {
+      sobre()?.send();
+      window.open(`https://wa.me/${CONTACTO_WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+      setMensaje("");
+      setAviso("Tu mensaje quedó listo en WhatsApp.");
+      return;
+    }
+    // Por correo: el mensaje llega directo a mi correo, sin abrir el programa de correo de la visita.
+    if (!contacto.trim()) {
+      setAviso("Déjame tu correo o WhatsApp para poder responderte.");
+      document.getElementById("contacto-respuesta")?.focus();
+      return;
+    }
+    setEnviando(true);
+    setAviso("Enviando…");
+    try {
+      const r = await fetch("/api/contacto.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensaje: texto, contacto: contacto.trim(), sitio: trampa }),
+      });
+      const datos = await r.json().catch(() => ({ ok: false }));
+      if (!r.ok || !datos.ok) throw new Error(datos.error || "envio");
+      sobre()?.send();
+      setMensaje("");
+      setContacto("");
+      setAviso("¡Listo! Tu mensaje me llegó. Te respondo pronto.");
+    } catch (e) {
+      setAviso(
+        (e as Error).message === "limite"
+          ? "Enviaste varios mensajes seguidos. Intenta de nuevo en un rato o escríbeme por WhatsApp."
+          : `No se pudo enviar. Escríbeme a ${CONTACTO_CORREO} o por WhatsApp.`,
+      );
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   return (
     <section id="contact" className="border-t border-border pt-16 pb-24 md:pt-20 md:pb-36">
@@ -1728,32 +1806,93 @@ function CTA() {
           visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-[24px]"
         }`}
       >
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-end gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-x-16 gap-y-10">
           <div>
-            <p className="font-['Manrope'] font-300 text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-8">
-              <span className="font-['DM_Mono'] normal-case tracking-normal text-muted-foreground/60 mr-2">06</span>
-              Disponible para oportunidades UX/UI
-            </p>
-            <h2
-              className="font-['Syne'] font-800 uppercase leading-[0.94] tracking-[-0.01em] text-foreground text-[clamp(1.9rem,8vw,7.5rem)] max-w-3xl"
-            >
-              Conversemos<br />sobre cómo puedo<br />
-              <em className="not-italic text-muted-foreground">aportar a tu equipo.</em>
-            </h2>
+          <p className="font-['Manrope'] font-300 text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-8">
+            <span className="font-['DM_Mono'] normal-case tracking-normal text-muted-foreground/60 mr-2">06</span>
+            Disponible para oportunidades UX/UI
+          </p>
+          <h2
+            className="font-['Syne'] font-800 uppercase leading-[0.94] tracking-[-0.01em] text-foreground text-[clamp(1.9rem,6.2vw,5.75rem)] max-w-3xl"
+          >
+            Conversemos<br />sobre cómo puedo<br />
+            <em className="not-italic text-muted-foreground">aportar a tu equipo.</em>
+          </h2>
           </div>
 
-          <div className="space-y-7 md:pb-4 max-w-xs">
-            <p className="font-['Manrope'] font-300 text-[15px] leading-[1.9] text-muted-foreground">
-              Busco integrarme a un equipo de producto donde pueda aportar mi experiencia visual, mi capacidad para organizar información y mi formación en UX/UI, mientras continúo creciendo en validación, accesibilidad y sistemas de diseño.
-            </p>
-            <a
-              href="https://wa.me/56966640562"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2.5 font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground bg-foreground text-background px-7 py-4 hover:bg-transparent hover:text-foreground transition-[background-color,color] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          <div className="w-full max-w-md md:w-[30rem] md:max-w-none">
+            {/* Sobre animado: la carta se llena mientras se escribe y parte al enviar */}
+            <iframe
+              ref={sobreRef}
+              src="/hairline/sobre.html"
+              title="Animación: un sobre cuya carta se llena con tu mensaje"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="block w-[115%] -ml-[7.5%] md:w-[150%] md:-ml-[25%] aspect-[5/4] -mt-[14%] -mb-[10%] md:-mt-[12%] md:-mb-[16%] border-0 bg-transparent"
+            />
+            <div className="space-y-7">
+            <form
+              className="relative space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                enviar("whatsapp");
+              }}
             >
-              Contactarme <ArrowUpRight size={14} className="transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+              <label htmlFor="mensaje-contacto" className="block font-['Manrope'] font-300 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                Tu mensaje
+              </label>
+              <textarea
+                id="mensaje-contacto"
+                ref={mensajeRef}
+                value={mensaje}
+                onChange={(e) => escribir(e.target.value)}
+                rows={4}
+                placeholder="Hola Patricio, te escribo por…"
+                className="block w-full resize-none border border-border bg-transparent px-4 py-3 font-['Manrope'] font-300 text-[15px] leading-[1.7] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              />
+              <label htmlFor="contacto-respuesta" className="block pt-2 font-['Manrope'] font-300 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                Tu correo o WhatsApp
+              </label>
+              <input
+                id="contacto-respuesta"
+                type="text"
+                autoComplete="email"
+                value={contacto}
+                onChange={(e) => { setContacto(e.target.value); setAviso(""); }}
+                placeholder="Para poder responderte"
+                className="block w-full border border-border bg-transparent px-4 py-3 font-['Manrope'] font-300 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              />
+              {/* Campo trampa para robots: oculto para las personas */}
+              <input
+                type="text"
+                name="sitio"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={trampa}
+                onChange={(e) => setTrampa(e.target.value)}
+                className="absolute -left-[9999px] w-px h-px opacity-0"
+              />
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  className="group inline-flex items-center gap-2.5 font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground bg-foreground text-background px-6 py-4 hover:bg-transparent hover:text-foreground transition-[background-color,color] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  Enviar por WhatsApp <ArrowUpRight size={14} className="transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => enviar("correo")}
+                  disabled={enviando}
+                  className="inline-flex items-center gap-2.5 font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground text-foreground px-6 py-4 hover:bg-foreground hover:text-background transition-[background-color,color] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  {enviando ? "Enviando…" : "Por correo"}
+                </button>
+              </div>
+              <p aria-live="polite" className="min-h-[1.5em] font-['Manrope'] font-300 text-[13px] text-muted-foreground">
+                {aviso}
+              </p>
+            </form>
             <div className="flex gap-6 pt-1">
               {[
                 { label: "Ver LinkedIn", href: "https://www.linkedin.com/in/patgsj/" },
@@ -1769,6 +1908,7 @@ function CTA() {
                   {label}
                 </a>
               ))}
+            </div>
             </div>
           </div>
         </div>
