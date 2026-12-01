@@ -1795,6 +1795,7 @@ function Experience() {
 // ─── CTA ──────────────────────────────────────────────────────────────────────
 const CONTACTO_WHATSAPP = "56966640562";
 const CONTACTO_CORREO = "patricio.gsj@gmail.com";
+const CONTACTO_API = "https://patgsj-contacto.patricio-gsj.workers.dev";
 /** Cuántas líneas ocupa el mensaje en la carta del sobre (0 a 6). */
 const lineasCarta = (texto: string) => Math.min(6, Math.ceil(texto.trim().length / 30));
 
@@ -1990,11 +1991,16 @@ function CTA() {
     setEnviando(true);
     setAviso("Enviando…");
     try {
-      const r = await fetch("/api/contacto.php", {
+      // El hosting bloquea los POST a PHP con su filtro anti-robots, así que el correo sale por un
+      // Cloudflare Worker (carpeta contacto-worker) que lo envía con Resend a mi Gmail.
+      const control = new AbortController();
+      const espera = setTimeout(() => control.abort(), 15000);
+      const r = await fetch(CONTACTO_API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mensaje: texto, contacto: contacto.trim(), sitio: trampa }),
-      });
+        signal: control.signal,
+      }).finally(() => clearTimeout(espera));
       const datos = await r.json().catch(() => ({ ok: false }));
       if (!r.ok || !datos.ok) throw new Error(datos.error || "envio");
       sobre()?.send();
