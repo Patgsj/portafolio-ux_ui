@@ -28,7 +28,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
-          test -n "$RESEND_API_KEY" || { echo "Falta el secreto RESEND_API_KEY"; exit 1; }
+          # Sin clave, contacto.php envía con el correo del hosting (mail de PHP).
           printf "<?php return ['resend_key' => '%s', 'destino' => 'patricio.gsj@gmail.com'];\n" "$RESEND_API_KEY" > dist/api/config.php
 
       - name: 🚀 Subir por FTP
