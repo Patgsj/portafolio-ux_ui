@@ -1798,8 +1798,11 @@ const CONTACTO_CORREO = "patricio.gsj@gmail.com";
 /** Cuántas líneas ocupa el mensaje en la carta del sobre (0 a 6). */
 const lineasCarta = (texto: string) => Math.min(6, Math.ceil(texto.trim().length / 30));
 
-/** Ventana que confirma el envío: fondo oscuro sobre la página y una tarjeta al centro. */
-function AvisoEnviado({ canal, onClose }: { canal: "correo" | "whatsapp"; onClose: () => void }) {
+/** Confirmación del envío, con el lenguaje del sitio: grilla de puntos del hero, esquinas
+ *  marcadas como el retrato, título en Syne, rótulos en DM Mono y tabla de datos con líneas. */
+type Envio = { canal: "correo" | "whatsapp"; mensaje: string; contacto: string };
+
+function AvisoEnviado({ envio, onClose }: { envio: Envio; onClose: () => void }) {
   const cerrarRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     cerrarRef.current?.focus();
@@ -1810,59 +1813,131 @@ function AvisoEnviado({ canal, onClose }: { canal: "correo" | "whatsapp"; onClos
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
   }, [onClose]);
 
-  const titulo = canal === "correo" ? "¡Mensaje enviado!" : "¡Listo para enviar!";
-  const texto =
-    canal === "correo"
-      ? "Tu mensaje ya llegó a mi correo. Te respondo lo antes posible, normalmente el mismo día."
-      : "Se abrió WhatsApp con tu mensaje escrito. Solo falta que toques Enviar allá.";
+  const porCorreo = envio.canal === "correo";
+  const extracto = envio.mensaje.length > 140 ? `${envio.mensaje.slice(0, 140).trimEnd()}…` : envio.mensaje;
+  const datos: [string, string][] = porCorreo
+    ? [["Canal", "Correo"], ["Para", "Patricio Soto"], ["Te respondo a", envio.contacto], ["Respuesta", "Durante el día"]]
+    : [["Canal", "WhatsApp"], ["Para", "Patricio Soto"], ["Estado", "Falta tocar Enviar"], ["Respuesta", "Durante el día"]];
+  const esquina = "absolute w-5 h-5 border-foreground";
 
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
       onClick={onClose}
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-foreground/70 backdrop-blur-sm px-6"
+      className="fixed inset-0 z-[300] flex items-center justify-center px-6 py-10 overflow-y-auto bg-white/[0.94] backdrop-blur-[6px]"
     >
+      {/* La grilla de precisión del hero, de fondo */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none [background-image:radial-gradient(circle,rgba(13,13,13,0.28)_2px,transparent_2.5px),linear-gradient(to_right,rgba(13,13,13,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(13,13,13,0.05)_1px,transparent_1px)] [background-size:48px_48px]"
+        style={{
+          WebkitMaskImage: "radial-gradient(ellipse at center, transparent 0%, transparent 30%, black 75%)",
+          maskImage: "radial-gradient(ellipse at center, transparent 0%, transparent 30%, black 75%)",
+        }}
+      />
+
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="aviso-enviado-titulo"
-        initial={{ opacity: 0, y: 24, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12 }}
-        transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 16 }}
+        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-background border border-foreground px-8 py-10 md:px-10 md:py-12 text-center"
+        className="relative w-full max-w-[560px] bg-background border border-border"
       >
-        <span aria-hidden className="mx-auto mb-7 flex h-14 w-14 items-center justify-center bg-foreground text-background">
-          <Check size={26} strokeWidth={2.5} />
-        </span>
-        <p className="font-['DM_Mono'] text-[11px] text-muted-foreground mb-3">
-          {canal === "correo" ? "Enviado por correo" : "Enviado a WhatsApp"}
-        </p>
-        <h3 id="aviso-enviado-titulo" className="font-['Syne'] font-800 uppercase tracking-tight text-foreground text-3xl md:text-4xl leading-none">
-          {titulo}
-        </h3>
-        <p className="font-['Manrope'] font-300 text-[15px] leading-[1.7] text-muted-foreground mt-5">{texto}</p>
-        <p className="font-['Manrope'] font-500 text-[13px] text-foreground mt-6">Gracias por escribir. — Patricio</p>
-        <button
-          ref={cerrarRef}
-          type="button"
-          onClick={onClose}
-          className="mt-8 inline-flex items-center justify-center gap-2 w-full font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground bg-foreground text-background px-6 py-4 hover:bg-transparent hover:text-foreground transition-[background-color,color] duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-        >
-          Cerrar
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar aviso"
-          className="absolute top-3 right-3 p-2 text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground"
-        >
-          <X size={18} />
-        </button>
+        {/* Esquinas marcadas, como el retrato de Sobre mí */}
+        <span aria-hidden className={`${esquina} -top-2.5 -left-2.5 border-t border-l`} />
+        <span aria-hidden className={`${esquina} -top-2.5 -right-2.5 border-t border-r`} />
+        <span aria-hidden className={`${esquina} -bottom-2.5 -left-2.5 border-b border-l`} />
+        <span aria-hidden className={`${esquina} -bottom-2.5 -right-2.5 border-b border-r`} />
+
+        {/* Barra superior */}
+        <div className="flex items-center justify-between border-b border-border px-7 md:px-10 h-[52px]">
+          <p className="font-['DM_Mono'] text-[11px] text-muted-foreground">
+            06 — {porCorreo ? "Mensaje enviado" : "Mensaje listo"}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar aviso"
+            className="-mr-2 p-2 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="px-7 md:px-10 pt-9 pb-10">
+          <motion.span
+            aria-hidden
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+            className="flex h-12 w-12 items-center justify-center bg-foreground text-background mb-7"
+          >
+            <Check size={22} strokeWidth={2.5} />
+          </motion.span>
+
+          <h3
+            id="aviso-enviado-titulo"
+            className="font-['Syne'] font-800 uppercase leading-[0.92] tracking-[-0.02em] text-foreground text-[clamp(2.4rem,7vw,3.6rem)]"
+          >
+            {porCorreo ? <>Mensaje<br />enviado</> : <>Listo para<br />enviar</>}
+            <span className="text-muted-foreground">.</span>
+          </h3>
+          <p className="font-['Manrope'] font-300 text-[15px] leading-[1.75] text-muted-foreground mt-5 max-w-md">
+            {porCorreo
+              ? "Tu mensaje ya está en mi correo. Lo leo hoy mismo y te respondo por el medio que dejaste."
+              : "Se abrió WhatsApp con tu mensaje escrito. Solo falta que toques Enviar allá y me llega al tiro."}
+          </p>
+
+          {extracto && (
+            <blockquote className="mt-7 border-l-2 border-foreground pl-5">
+              <p className="font-['Manrope'] font-300 text-[14px] leading-[1.7] text-foreground italic break-words">“{extracto}”</p>
+            </blockquote>
+          )}
+
+          <dl className="grid grid-cols-2 border-t border-border mt-8">
+            {datos.map(([dato, valor]) => (
+              <div key={dato} className="border-b border-border py-3.5 pr-4 min-w-0">
+                <dt className="font-['Manrope'] font-normal text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">{dato}</dt>
+                <dd className="font-['Manrope'] font-medium text-[14px] text-foreground truncate">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-9">
+            <button
+              ref={cerrarRef}
+              type="button"
+              onClick={onClose}
+              className="group inline-flex items-center gap-2.5 font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground bg-foreground text-background px-6 py-4 hover:bg-transparent hover:text-foreground transition-[background-color,color] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              Seguir mirando
+              <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { onClose(); scrollTo("work"); }}
+              className="group inline-flex items-center gap-2 font-['Manrope'] font-500 text-[11px] uppercase tracking-[0.14em] text-foreground py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+            >
+              <span className="w-14 h-[1px] bg-foreground inline-block origin-left scale-x-[0.571] group-hover:scale-x-100 transition-transform duration-300" />
+              Ver proyectos
+            </button>
+          </div>
+        </div>
+
+        {/* Pie con la firma del sitio */}
+        <div className="flex items-center justify-between border-t border-border bg-foreground text-background px-7 md:px-10 py-4">
+          <span className="font-['Syne'] font-800 text-[18px] uppercase tracking-[-0.01em] leading-none">
+            Patgsj<span className="text-background/40">.</span>
+          </span>
+          <span className="font-['Manrope'] font-300 text-[10px] uppercase tracking-[0.16em] text-background/60">San Carlos, Ñuble</span>
+        </div>
       </motion.div>
     </motion.div>,
     document.body,
@@ -1878,7 +1953,7 @@ function CTA() {
   const [trampa, setTrampa] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [enviado, setEnviado] = useState<"correo" | "whatsapp" | null>(null);
+  const [enviado, setEnviado] = useState<Envio | null>(null);
 
   // El sobre vive en un iframe y expone set(líneas) y send().
   const sobre = () =>
@@ -1903,7 +1978,7 @@ function CTA() {
       window.open(`https://wa.me/${CONTACTO_WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
       setMensaje("");
       setAviso("");
-      setEnviado("whatsapp");
+      setEnviado({ canal: "whatsapp", mensaje: texto, contacto: "" });
       return;
     }
     // Por correo: el mensaje llega directo a mi correo, sin abrir el programa de correo de la visita.
@@ -1926,7 +2001,7 @@ function CTA() {
       setMensaje("");
       setContacto("");
       setAviso("");
-      setEnviado("correo");
+      setEnviado({ canal: "correo", mensaje: texto, contacto: contacto.trim() });
     } catch (e) {
       setAviso(
         (e as Error).message === "limite"
@@ -1940,7 +2015,7 @@ function CTA() {
 
   return (
     <section id="contact" className="border-t border-border pt-16 pb-24 md:pt-20 md:pb-36">
-      <AnimatePresence>{enviado && <AvisoEnviado canal={enviado} onClose={() => setEnviado(null)} />}</AnimatePresence>
+      <AnimatePresence>{enviado && <AvisoEnviado envio={enviado} onClose={() => setEnviado(null)} />}</AnimatePresence>
       <div
         ref={ref}
         className={`max-w-[1400px] mx-auto px-7 md:px-14 transition-[opacity,transform] duration-[800ms] ease-[ease] ${
