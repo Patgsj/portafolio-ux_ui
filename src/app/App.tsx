@@ -237,7 +237,6 @@ function Hero() {
 
       {/* Grilla de diseño (figura hairline): la protagonista del hero */}
       <div className="relative flex-1 flex flex-col items-center justify-center px-7 md:px-14 pt-6 pb-10 gap-8 md:gap-10">
-        <h1 className="sr-only">Patgsj — Patricio Soto, diseñador UX/UI</h1>
         <iframe
           ref={figRef}
           src="/hairline/grilla.html?play=0"
@@ -247,12 +246,18 @@ function Hero() {
         />
         <div
           ref={ref}
-          className={`relative z-20 order-first self-stretch md:self-auto md:absolute md:top-24 md:left-[max(3.5rem,calc((100%-1400px)/2+3.5rem))] md:max-w-[440px] flex flex-col items-start gap-4 text-left transition-[opacity,transform] duration-[900ms] ease-[ease] ${
+          className={`relative z-[70] order-first self-stretch md:self-auto md:absolute md:top-24 md:bg-background/90 md:backdrop-blur-[2px] md:-ml-4 md:pl-4 md:pr-6 md:py-4 md:left-[max(3.5rem,calc((100%-1400px)/2+3.5rem))] md:max-w-[440px] flex flex-col items-start gap-4 text-left transition-[opacity,transform] duration-[900ms] ease-[ease] ${
             visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-[30px]"
           }`}
         >
-          <p className="font-['Manrope'] font-500 text-[13px] md:text-base uppercase tracking-[0.2em] text-muted-foreground">
-            Diseñador UX/UI con trayectoria en comunicación visual
+          <h1 className="font-['Syne'] font-800 uppercase leading-[0.88] tracking-[-0.03em] text-foreground text-[clamp(2.75rem,6vw,5rem)]">
+            Patricio<br />Soto<span className="text-muted-foreground">.</span>
+          </h1>
+          <p className="font-['Manrope'] font-500 text-[13px] md:text-[15px] uppercase tracking-[0.18em] text-muted-foreground">
+            Diseñador UX/UI y diseñador gráfico
+          </p>
+          <p className="font-['Manrope'] font-300 text-[15px] md:text-base leading-[1.6] text-foreground max-w-[360px]">
+            Ordeno lo que un negocio necesita y lo convierto en pantallas claras, desde la idea hasta un prototipo que funciona.
           </p>
           <div className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
                 <button
@@ -555,37 +560,37 @@ const UX_DECISIONS = [
     n: "01",
     title: "Reducir errores de selección táctil",
     desc: "El catálogo se usa principalmente desde un tótem, sin teclado ni mouse, así que diseñé tarjetas de producto grandes con buena separación entre ellas.",
-    why: "La hipótesis es que esto reduce errores de selección y facilita el reconocimiento visual rápido del producto.",
+    why: "Así es más difícil tocar el producto equivocado y se reconoce rápido.",
   },
   {
     n: "02",
     title: "Acelerar la comparación entre productos",
     desc: "Abrir el detalle de cada producto agrega pasos innecesarios en un flujo de autoservicio, así que mostré nombre y precio directamente en la tarjeta.",
-    why: "La hipótesis de diseño es que esto acelera la comparación sin obligar a entrar a cada ficha.",
+    why: "Así se comparan productos de un vistazo, sin entrar a cada uno.",
   },
   {
     n: "03",
     title: "Priorizar la búsqueda sobre la navegación",
     desc: "Con muchos productos por categoría, obligar a navegar por menús agrega fricción, así que ubiqué el buscador como el elemento más visible de la pantalla.",
-    why: "Busca reducir la dependencia de la navegación por categorías cuando la persona ya sabe qué busca.",
+    why: "Quien ya sabe qué busca no tiene que pasar por las categorías.",
   },
   {
     n: "04",
     title: "Eliminar la ambigüedad sobre el siguiente paso",
     desc: "El flujo de autoservicio necesita una acción evidente para avanzar, así que definí un botón de \"agregar\" con alto contraste y tamaño táctil generoso en cada tarjeta.",
-    why: "Busca reducir la duda sobre cómo continuar la compra en un contexto sin asistencia presencial.",
+    why: "Sin nadie al lado para ayudar, tiene que quedar claro qué hacer después.",
   },
   {
     n: "05",
     title: "Reducir la carga cognitiva entre catálogo y panel",
     desc: "Mezclar catálogo, inventario y ventas en una misma lógica visual puede saturar la interfaz, así que limité cada pantalla a una tarea principal con jerarquía clara entre título, precio y estado.",
-    why: "Busca que tanto el catálogo público como el panel administrativo se lean sin esfuerzo adicional.",
+    why: "Cada pantalla se entiende sin tener que pensar de más.",
   },
   {
     n: "06",
     title: "Facilitar cambios futuros sin rehacer pantallas",
     desc: "El catálogo y el panel de administración comparten patrones — tarjetas, botones, estados de stock — así que reutilicé los mismos componentes visuales en ambos.",
-    why: "Se validará con la iteración con el cliente; la hipótesis es que reduce el costo de futuros cambios.",
+    why: "Un cambio se hace una vez y se ve en todo el sistema.",
   },
 ];
 
@@ -760,7 +765,7 @@ function Work() {
         {/* Resumen del proyecto */}
         <div className="mb-10">
           <p className="font-['Manrope'] font-500 text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-4">
-            Caso de estudio 01 — Proyecto real en desarrollo
+            Caso de estudio 01 — Proyecto real, en marcha
           </p>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-end gap-8 md:gap-12">
             <h2 className="font-['Syne'] font-800 uppercase leading-[0.9] tracking-[-0.02em] text-foreground text-[clamp(2.5rem,7vw,5.5rem)]">
@@ -771,7 +776,7 @@ function Work() {
                 Ferretería CTM
               </p>
               <p className="font-['Manrope'] font-300 text-[14px] leading-[1.8] text-muted-foreground">
-                Busca centralizar la consulta de productos y parte de la operación de un negocio que recién comienza: catálogo autoservicio pensado para un tótem, gestión de productos y stock, y apoyo al registro de ventas, ganancias y métodos de pago.
+                Una ferretería que recién parte necesitaba dos cosas: un catálogo para que los clientes busquen productos solos en una pantalla táctil, y un panel para manejar productos, stock y ventas.
               </p>
             </div>
           </div>
@@ -810,7 +815,7 @@ function Work() {
             Estado actual y limitaciones
           </p>
           <p className="font-['Manrope'] font-300 text-[13px] leading-[1.8] text-muted-foreground">
-            El proyecto continúa en desarrollo. Parte de las pantallas está documentada en Figma y también existe un prototipo funcional desplegado para facilitar la conversación con el cliente. Aún no se han realizado pruebas con usuarios finales, por lo que las decisiones actuales deben considerarse hipótesis de diseño pendientes de validación.
+            El proyecto sigue en marcha. Parte de las pantallas está en Figma y hay un prototipo funcionando que uso para revisar avances con el dueño. Todavía no lo prueban clientes reales, así que las decisiones de diseño aún están por comprobarse.
           </p>
         </div>
 
@@ -821,10 +826,10 @@ function Work() {
         <TabPanel index={0} active={activeTab}>
           <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
             <InfoCell kicker="Contexto" title="Un negocio que recién comienza">
-              La ferretería está comenzando y actualmente depende principalmente de la atención directa en mesón. El proyecto busca complementar esa atención con un catálogo autoservicio para consultar productos, precios y disponibilidad sin depender siempre de una persona. Además, contempla herramientas iniciales para gestionar productos, controlar stock y apoyar el registro de ventas, ganancias y métodos de pago.
+              Hoy casi todo pasa por el mesón: el cliente pregunta y alguien le busca el producto. La idea es que el cliente pueda ver productos, precios y stock por su cuenta, y que el dueño tenga un lugar simple para manejar productos, stock y ventas.
             </InfoCell>
             <InfoCell kicker="Alcance" title="Catálogo y gestión, no un sistema completo">
-              El proyecto cubre catálogo público, panel de administración de productos e inventario, y una pantalla de registro de venta. No incluye facturación electrónica, funcionamiento sin conexión garantizado ni gestión de múltiples sucursales.
+              Incluye el catálogo público, el panel de productos e inventario y una pantalla para registrar ventas. No incluye boleta electrónica, uso sin internet ni varias sucursales.
             </InfoCell>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
@@ -832,7 +837,7 @@ function Work() {
               <p className="font-['DM_Mono'] text-[10px] text-muted-foreground mb-5">Rol</p>
               <h4 className="font-['Syne'] font-700 text-2xl md:text-3xl uppercase tracking-tight text-foreground mb-3">Diseño UX/UI</h4>
               <p className="font-['Manrope'] font-300 text-[13px] leading-[1.7] text-muted-foreground mb-4">
-                Mi responsabilidad fue conversar directamente con el dueño para comprender la operación, ordenar los requerimientos, definir flujos iniciales, diseñar la jerarquía de información y construir las interfaces del catálogo y del sistema de gestión.
+                Conversé con el dueño para entender cómo funciona el negocio, ordené lo que necesitaba, dibujé los flujos y diseñé las pantallas del catálogo y del panel.
               </p>
               <ul className="space-y-2 mb-4">
                 {[
@@ -853,7 +858,7 @@ function Work() {
               <span className="inline-block font-['Manrope'] font-500 text-[10px] uppercase tracking-[0.14em] border border-border px-3 py-1.5 text-muted-foreground">Proyecto independiente</span>
             </div>
             <InfoCell kicker="Cómo trabajamos" title="Conversación con el cliente, no investigación con usuarios">
-              Las conversaciones con el dueño permitieron levantar requerimientos, ordenar prioridades y revisar decisiones de diseño. Esta instancia no reemplaza la validación con usuarios finales.
+              Las reuniones con el dueño sirvieron para saber qué necesitaba, qué era más urgente y si las pantallas le hacían sentido. Eso no reemplaza probar con clientes reales, que es el paso que sigue.
             </InfoCell>
           </div>
         </TabPanel>
@@ -890,7 +895,7 @@ function Work() {
 
           <div className="max-w-2xl border-l-2 border-foreground pl-6">
             <p className="font-['Manrope'] font-300 text-[15px] md:text-base leading-[1.8] text-foreground italic">
-              “El catálogo debía permitir que una persona encontrara productos y comprendiera rápidamente su nombre, precio y disponibilidad, evitando una navegación compleja en un contexto de autoservicio.”
+              “Una persona sola, frente a la pantalla, tenía que encontrar el producto y ver de inmediato el nombre, el precio y si hay stock.”
             </p>
           </div>
 
@@ -927,12 +932,12 @@ function Work() {
           <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
             <InfoCell kicker="Wireframes y prototipado" title="De la estructura a la interfaz">
               <p>
-                Las primeras decisiones se concentraron en organizar las tareas críticas de catálogo, inventario y venta. El proyecto ha evolucionado mediante conversaciones periódicas con el cliente, ajustando jerarquías, acciones y estados de acuerdo con las necesidades reales de operación.
+                Partí ordenando lo más importante: buscar en el catálogo, manejar el inventario y registrar una venta. Desde ahí fui ajustando las pantallas en cada reunión con el dueño.
               </p>
             </InfoCell>
             <InfoCell kicker="Conversación con el cliente" title="Cómo se ajustaron las decisiones">
               <p className="mb-5">
-                El proyecto avanzó mediante conversaciones periódicas con el dueño del negocio. Estas conversaciones permitieron ajustar flujos, prioridades, terminología y comportamiento de las pantallas según la operación real de la ferretería.
+                En cada reunión el dueño revisaba las pantallas y corregíamos flujos, nombres y prioridades según cómo trabaja de verdad la ferretería.
               </p>
               <StepList steps={ITERATION_STEPS} />
             </InfoCell>
@@ -972,7 +977,7 @@ function Work() {
               ))}
             </ul>
             <p className="font-['Manrope'] font-300 text-[13px] leading-[1.7] text-muted-foreground max-w-xl border-t border-border pt-5">
-              Estas consideraciones forman parte del diseño actual, pero todavía deben verificarse mediante una revisión de accesibilidad y pruebas de uso.
+              Esto ya está en el diseño, pero falta revisarlo con una auditoría de accesibilidad y pruebas con personas.
             </p>
           </div>
         </TabPanel>
@@ -982,7 +987,7 @@ function Work() {
           <div>
             <SectionKicker title="Cómo validaría la solución" />
             <p className="font-['Manrope'] font-300 text-[15px] leading-[1.8] text-muted-foreground max-w-xl mb-6">
-              La siguiente etapa consiste en realizar pruebas moderadas con entre tres y cinco personas cercanas al público objetivo. Las tareas principales serían buscar un producto específico, revisar su disponibilidad, agregarlo al carro y completar una compra simulada.
+              El siguiente paso es probarlo con tres a cinco personas parecidas a los clientes de la ferretería. Les pediría buscar un producto, ver si hay stock, agregarlo al carro y simular una compra.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               <div>
@@ -1007,10 +1012,10 @@ function Work() {
             <SectionKicker title="Uso de inteligencia artificial" />
             <div className="space-y-4 max-w-xl">
               <p className="font-['Manrope'] font-300 text-[15px] leading-[1.8] text-muted-foreground">
-                Utilizo herramientas de desarrollo asistido por inteligencia artificial para acelerar la construcción de demostraciones funcionales. Los requerimientos, los flujos, la jerarquía de información y las decisiones de interfaz permanecen bajo mi responsabilidad.
+                Uso inteligencia artificial para construir más rápido el prototipo que funciona. Lo que se necesita, los flujos y las decisiones de diseño los defino yo.
               </p>
               <p className="font-['Manrope'] font-300 text-[15px] leading-[1.8] text-muted-foreground">
-                La implementación definitiva puede requerir la participación de un ingeniero o equipo de desarrollo.
+                Para la versión final probablemente haga falta un equipo de desarrollo.
               </p>
             </div>
           </div>
@@ -1065,11 +1070,6 @@ const DRIBBBLE_SHOTS: LightboxShot[] = [
     img: "https://cdn.dribbble.com/userupload/13902756/file/original-a58b51d3e797d69ac72f43f68b99e10e.png",
     title: "Daily UI 023 — Onboarding",
     desc: "Flujo de onboarding para una app de fitness: carrusel de tarjetas con imagen a página completa y CTA claro en cada paso.",
-  },
-  {
-    img: "https://cdn.dribbble.com/userupload/12859002/file/original-e759d7b10e19c78b41ab3c984c7b496e.jpg",
-    title: "Daily UI 019 — Leaderboard",
-    desc: "Tabla de posiciones gamificada, con ranking, avatares y puntaje destacado para el primer lugar.",
   },
   {
     img: "https://cdn.dribbble.com/userupload/11564475/file/original-25e535d76392b44480981c1b13a0a4b8.jpg",
@@ -1508,13 +1508,13 @@ function Design() {
           No corresponden a productos validados ni a proyectos implementados para clientes.
         </p>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-5">
           {DRIBBBLE_SHOTS.map((s, i) => (
             <button
               key={s.img}
               onClick={() => setLightboxIndex(i)}
               className={`group relative overflow-hidden bg-muted border border-border cursor-pointer text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
-                i < 2 ? "col-span-2 aspect-[2/1]" : "aspect-square"
+                i < 2 ? "col-span-2 md:col-span-3 aspect-[2/1]" : i === 4 ? "col-span-2 md:col-span-2 aspect-[2/1] md:aspect-square" : "md:col-span-2 aspect-square"
               }`}
             >
               <img
