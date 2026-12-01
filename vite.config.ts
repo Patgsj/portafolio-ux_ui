@@ -34,6 +34,16 @@ export default defineConfig({
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 
+  // Dos páginas: el portafolio (/) y la página de diseño gráfico y video (/grafica/), que no está en el menú.
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        grafica: path.resolve(__dirname, 'grafica/index.html'),
+      },
+    },
+  },
+
   server: {
     watch: {
       usePolling: true,

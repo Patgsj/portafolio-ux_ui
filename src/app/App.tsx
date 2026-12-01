@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { ReactNode, KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 
@@ -1088,28 +1088,60 @@ const DRIBBBLE_SHOTS: LightboxShot[] = [
   },
 ];
 
-// ─── Caso UX (IPLACEX) ────────────────────────────────────────────────────────
-// Caso académico que crece con cada evaluación del ramo. El emprendimiento es real,
-// por eso no se nombra: las láminas salen de una copia sin el nombre.
-const CASO_UX_LAMINAS: [string, string, string][] = [
-  ["Customer Journey Map", "cjm", "Customer Journey Map: las seis etapas de Marcela, de buscar en Google a esperar respuesta, con su curva de emoción, los puntos críticos y las mejoras propuestas."],
-  ["Mapa de empatía", "mapa-empatia", "Mapa de empatía de Marcela: lo que piensa y siente, ve, oye, dice y hace, con sus esfuerzos y los resultados que busca."],
+// ─── Caso SinergiaFit ─────────────────────────────────────────────────────────
+// Propuesta de rediseño (sitio, versión celular y marca) para una empresa real de bienestar
+// corporativo. No fue encargada por la empresa: se presenta como propuesta.
+const SF = (name: string) => `/caso-sinergiafit/${name}.webp`;
+const SF_WEB: LightboxShot[] = [
+  { img: SF("web-hero"), title: "Portada", desc: "Lo primero que ve quien llega: qué ofrecen, a quién y el botón para cotizar." },
+  { img: SF("web-servicios"), title: "Servicios", desc: "Cada actividad en su propia tarjeta, con una foto y un enlace para cotizarla." },
+  { img: SF("web-funciona"), title: "Cómo funciona", desc: "Los cuatro pasos para contratar, explicados en orden y sin letra chica." },
+  { img: SF("web-planes"), title: "Planes y precios", desc: "Precios de referencia por tamaño de equipo, para que la persona sepa de qué monto se habla antes de escribir." },
+  { img: SF("web-cotizacion"), title: "Formulario de cotización", desc: "Pide solo lo necesario y marca con claridad los campos obligatorios." },
+  { img: SF("web-enviado"), title: "Solicitud enviada", desc: "Confirma que la solicitud llegó y cuándo van a responder. En el sitio original no había ningún aviso." },
+  { img: SF("web-beneficios"), title: "Beneficios", desc: "Lo que gana la empresa, en pocas palabras y con íconos." },
+  { img: SF("web-testimonios"), title: "Testimonios", desc: "Opiniones de clientes cerca del formulario, donde la persona está decidiendo." },
 ];
-const casoUxImagen = (name: string) => `/caso-ux/${name}.webp`;
-const CASO_UX_DATOS: [string, string][] = [
-  ["Contexto", "Diseño UX · IPLACEX · 2026"],
-  ["Equipo", "Equipo 9 · líder de equipo"],
-  ["Métodos", "Usabilidad, CJM, mapa de empatía"],
-  ["Estado", "Etapa 1 · en curso"],
+const SF_MOVIL: LightboxShot[] = [
+  { img: SF("movil-inicio"), title: "Celular · Portada", desc: "La misma portada, ordenada para una pantalla angosta y con el botón principal a mano." },
+  { img: SF("movil-enviado"), title: "Celular · Solicitud enviada", desc: "La confirmación repite lo que pidió la persona para que no tenga dudas." },
+  { img: SF("movil-menus"), title: "Celular · Menú", desc: "El menú marca la sección en la que está la persona." },
 ];
-const CASO_UX_HALLAZGOS: [string, string][] = [
-  ["Símbolos rotos en la portada", "Íconos SVG y logo bien aplicado"],
-  ["Ningún precio de referencia y redes que no abren", "Precio «desde» y enlaces a redes que funcionan"],
-  ["El formulario depende de WhatsApp", "Envío por correo"],
-  ["No hay aviso de que la solicitud llegó", "Mensaje de confirmación en pantalla"],
+const SF_MARCA: LightboxShot[] = [
+  ["pagina-1-portada", "Manual de marca"],
+  ["pagina-3-la-marca", "La marca"],
+  ["pagina-4-por-que-verde", "Por qué verde"],
+  ["pagina-5-el-logo", "El logo"],
+  ["pagina-6-color", "Color"],
+  ["pagina-7-tipografia-y-voz", "Tipografía y voz"],
+  ["pagina-8-sobre-fotos", "El logo sobre fotos"],
+  ["pagina-9-buen-uso", "Buen uso"],
+].map(([img, title]) => ({ img: `/grafica/marca/${img}.webp`, title, desc: "" }));
+const SF_INVESTIGACION: LightboxShot[] = [
+  { img: "/caso-ux/cjm.webp", title: "Recorrido de la clienta", desc: "Las seis etapas de Marcela, de buscar en Google a esperar respuesta, con lo que siente en cada una y dónde se frustra." },
+  { img: "/caso-ux/mapa-empatia.webp", title: "Mapa de empatía", desc: "Lo que Marcela piensa, ve, oye y hace cuando tiene que cotizar una actividad para su equipo." },
+];
+const SF_PESTANAS: [string, LightboxShot[]][] = [
+  ["Sitio web", SF_WEB],
+  ["Celular", SF_MOVIL],
+  ["Manual de marca", SF_MARCA],
+  ["Investigación", SF_INVESTIGACION],
+];
+const SF_DATOS: [string, string][] = [
+  ["Tipo", "Propuesta para la empresa"],
+  ["Año", "2026"],
+  ["Entregables", "Sitio, celular y manual de marca"],
+  ["Métodos", "Pruebas de uso, recorrido y empatía"],
+];
+const SF_HALLAZGOS: [string, string][] = [
+  ["Íconos rotos en la portada", "Íconos y logo que se ven bien en cualquier pantalla"],
+  ["Sin precios de referencia y redes que no abren", "Precios «desde» y enlaces a redes que funcionan"],
+  ["El formulario solo funciona por WhatsApp", "Formulario que llega por correo"],
+  ["Nada avisa que la solicitud llegó", "Pantalla de confirmación con el plazo de respuesta"],
+  ["Un logo que no se parecía a lo que venden", "Marca nueva con manual de uso"],
 ];
 
-const CASOS: [string, string][] = [["01", "Ferretería CTM"], ["02", "Bienestar corporativo"]];
+const CASOS: [string, string][] = [["01", "Ferretería CTM"], ["02", "SinergiaFit"]];
 
 // Pestañas para ver un caso a la vez dentro de Proyectos.
 function CaseSwitcher({ active, onChange }: { active: number; onChange: (i: number) => void }) {
@@ -1136,29 +1168,36 @@ function CaseSwitcher({ active, onChange }: { active: number; onChange: (i: numb
 
 function CasoUx() {
   const [tab, setTab] = useState(0);
-  const [label, imagen, alt] = CASO_UX_LAMINAS[tab];
+  const [abierta, setAbierta] = useState<number | null>(null);
+  const [, fotos] = SF_PESTANAS[tab];
+  const navegar = useCallback(
+    (dir: 1 | -1) => setAbierta((cur) => (cur === null ? cur : (cur + dir + fotos.length) % fotos.length)),
+    [fotos.length],
+  );
+  const esCelular = tab === 1;
+  const esMarca = tab === 2;
 
   return (
     <>
         <div className="mb-10">
           <p className="font-['Manrope'] font-500 text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-4">
-            Caso de estudio 02 — Proyecto académico en curso
+            Caso de estudio 02 — Propuesta de rediseño
           </p>
           <h2 className="font-['Syne'] font-800 uppercase leading-[0.9] tracking-[-0.02em] text-foreground text-[clamp(2.5rem,7vw,5.5rem)]">
-            Auditoría de usabilidad para un sitio de bienestar corporativo
+            Un sitio y una marca nuevos para SinergiaFit
           </h2>
         </div>
 
         <div className="grid gap-10 md:grid-cols-2 md:gap-14 md:items-start mb-12">
           <div className="flex flex-col gap-8 max-w-xl">
             <p className="font-['Manrope'] font-normal text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.4] text-foreground">
-              Cómo vive una encargada de RR.HH. el camino de buscar a cotizar una pausa activa para su equipo.
+              SinergiaFit lleva pausas activas y actividades de bienestar a las empresas. Su sitio hacía difícil lo más importante: pedir una cotización.
             </p>
             <p className="font-['Manrope'] font-normal text-[15px] leading-[1.8] text-muted-foreground">
-              Recorrimos el sitio con los ojos de Marcela, encargada de RR.HH. que debe cotizar una actividad para su equipo. Mapeamos su experiencia de la búsqueda a la respuesta, marcamos dónde se frustra y propusimos una mejora para cada punto crítico. El caso se irá completando con cada etapa del ramo.
+              Quien cotiza suele ser alguien de Recursos Humanos con poco tiempo. Recorrimos el sitio como lo haría esa persona, anotamos dónde se trababa y armamos una propuesta completa: sitio para computador y celular, un formulario que sí avisa cuando llega y una marca nueva con su manual de uso. Después probamos el prototipo con personas y corregimos lo que les costó.
             </p>
             <dl className="grid grid-cols-2 border-t border-border">
-              {CASO_UX_DATOS.map(([dato, valor]) => (
+              {SF_DATOS.map(([dato, valor]) => (
                 <div key={dato} className="border-b border-border py-4 pr-4">
                   <dt className="font-['Manrope'] font-normal text-[11px] uppercase tracking-[0.14em] text-muted-foreground mb-1">{dato}</dt>
                   <dd className="font-['Manrope'] font-medium text-[15px] text-foreground">{valor}</dd>
@@ -1169,10 +1208,10 @@ function CasoUx() {
 
           <div>
             <p className="font-['Manrope'] font-normal text-[11px] uppercase tracking-[0.14em] text-muted-foreground mb-4">
-              Puntos críticos → mejora propuesta
+              Lo que encontramos → lo que proponemos
             </p>
             <ol className="border-t border-border">
-              {CASO_UX_HALLAZGOS.map(([problema, mejora], i) => (
+              {SF_HALLAZGOS.map(([problema, mejora], i) => (
                 <li key={problema} className="grid grid-cols-[2rem_1fr] gap-x-2 border-b border-border py-4">
                   <span className="font-['DM_Mono'] text-[11px] text-muted-foreground pt-1">{String(i + 1).padStart(2, "0")}</span>
                   <div>
@@ -1185,14 +1224,14 @@ function CasoUx() {
           </div>
         </div>
 
-        <div role="tablist" aria-label="Láminas del caso UX" className="flex flex-wrap gap-x-6 gap-y-2 mb-4">
-          {CASO_UX_LAMINAS.map(([nombre], i) => (
+        <div role="tablist" aria-label="Partes de la propuesta" className="flex flex-wrap gap-x-6 gap-y-2 mb-6">
+          {SF_PESTANAS.map(([nombre], i) => (
             <button
               key={nombre}
               type="button"
               role="tab"
               aria-selected={tab === i}
-              onClick={() => setTab(i)}
+              onClick={() => { setTab(i); setAbierta(null); }}
               className={`font-['Manrope'] font-400 text-[11px] uppercase tracking-[0.14em] pb-1 border-b transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground ${
                 tab === i ? "text-foreground border-foreground" : "text-muted-foreground border-transparent hover:text-foreground"
               }`}
@@ -1202,25 +1241,52 @@ function CasoUx() {
           ))}
         </div>
 
-        <a
-          href={casoUxImagen(imagen)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Abrir ${label} en tamaño completo`}
-          className="block border border-border bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        <div
+          className={`grid gap-5 ${
+            esMarca ? "grid-cols-2 md:grid-cols-4" : esCelular ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 md:grid-cols-2"
+          }`}
         >
-          <img
-            src={casoUxImagen(imagen)}
-            alt={alt}
-            width={2400}
-            height={1350}
-            loading="lazy"
-            decoding="async"
-            className="block w-full h-auto"
-          />
-        </a>
-        <p className="mt-3 font-['Manrope'] font-light text-[12px] leading-[1.7] text-muted-foreground/80 max-w-2xl">
-          Trabajo del Equipo 9 en Diseño UX (IPLACEX). Láminas rediseñadas por mí para este portafolio. El sitio analizado es de un emprendimiento real, por eso se omite su nombre. Marcela es una persona ficticia; su foto es de Unsplash.
+          {fotos.map((f, i) => {
+            const ancha = esCelular && i === fotos.length - 1;
+            return (
+              <button
+                key={f.img}
+                type="button"
+                onClick={() => setAbierta(i)}
+                aria-label={`Ampliar: ${f.title}`}
+                className={`group text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+                  ancha ? "col-span-2 self-center" : ""
+                }`}
+              >
+                <span
+                  className={`block overflow-hidden border border-border bg-[#F5F5F5] ${
+                    esMarca ? "aspect-[17/22]" : esCelular && !ancha ? "aspect-[9/20]" : ancha ? "" : "aspect-[16/9]"
+                  }`}
+                >
+                  <img
+                    src={f.img}
+                    alt={f.desc || f.title}
+                    loading="lazy"
+                    decoding="async"
+                    className={`block w-full ${ancha ? "" : "h-full"} transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+                      ancha ? "h-auto" : "object-cover object-top"
+                    }`}
+                  />
+                </span>
+                <span className="block mt-3 font-['Manrope'] font-500 text-[11px] uppercase tracking-[0.14em] text-foreground">{f.title}</span>
+                {f.desc && !esMarca && (
+                  <span className="block mt-1 font-['Manrope'] font-300 text-[13px] leading-[1.6] text-muted-foreground max-w-md">{f.desc}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {abierta !== null && (
+          <Lightbox shots={fotos} index={abierta} onClose={() => setAbierta(null)} onNav={navegar} showDesc={!esMarca} />
+        )}
+
+        <p className="mt-8 font-['Manrope'] font-light text-[12px] leading-[1.7] text-muted-foreground/80 max-w-2xl">
+          Propuesta hecha en un equipo de tres personas que coordiné; SinergiaFit no la encargó. Las cifras, logos de clientes, testimonios y fotos del prototipo son de muestra. Marcela es una persona ficticia creada para el análisis.
         </p>
     </>
   );
@@ -1546,10 +1612,10 @@ function About() {
               <div className="space-y-6 max-w-xl">
                 <p className="font-['Syne'] font-700 text-lg uppercase tracking-tight text-muted-foreground pb-6 border-b border-border">Patricio Gustavo Soto Jofré</p>
                 <p className="font-['Manrope'] font-normal text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.4] text-foreground">
-                  Soy diseñador gráfico con más de diez años de experiencia en comunicación visual y desde 2023 estoy orientando mi carrera profesional hacia UX/UI.
+                  Soy diseñador gráfico hace más de diez años. Desde 2023 diseño interfaces y productos digitales.
                 </p>
                 <p className="font-['Manrope'] font-300 text-[15px] leading-[1.8] text-muted-foreground">
-                  Mi fortaleza está en organizar información, construir jerarquías visuales y traducir necesidades de negocio en flujos, interfaces y prototipos. Actualmente complemento mi experiencia con formación en diseño de productos digitales y estudios de Ingeniería en Informática, mientras profundizo en validación con usuarios, accesibilidad y sistemas de diseño.
+                  Lo que mejor hago es ordenar: tomo lo que un negocio necesita y lo convierto en pantallas que se entienden sin explicación. Hice un diplomado en diseño de productos UX/UI y estudio Ingeniería en Informática, así que hablo el idioma de quien programa. Ahora estoy aprendiendo más de pruebas con usuarios, accesibilidad y sistemas de diseño.
                 </p>
               </div>
 
@@ -1559,14 +1625,14 @@ function About() {
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
                   {[
-                    "Criterio visual y atención al detalle.",
+                    "Ojo para el detalle visual.",
                     "Diseño de interfaces y prototipos.",
                     "Fundamentos de sistemas de diseño.",
                     "Construcción de componentes reutilizables.",
                     "Comunicación con perfiles técnicos.",
                     "Organización de requerimientos y flujos.",
                     "Preparación de entregables para handoff.",
-                    "Aprendizaje continuo y adaptación.",
+                    "Ganas de aprender y de que me corrijan.",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5 font-['Manrope'] font-300 text-[13px] leading-[1.6] text-muted-foreground">
                       <span aria-hidden className="w-1 h-1 mt-2 bg-foreground/50 shrink-0" />
@@ -1657,10 +1723,10 @@ function About() {
 
 // ─── Experience ───────────────────────────────────────────────────────────────
 const EXP_DATA = [
-  { n: "01", role: "Diseñador UX/UI independiente", company: "Proyecto con cliente y exploraciones propias", period: "2024 — Presente", type: "Independiente", desc: "Participación en un proyecto con cliente y en exploraciones propias, realizando levantamiento de necesidades, definición de flujos, diseño de interfaces, prototipado y construcción de demostraciones funcionales." },
-  { n: "02", role: "Diseñador Gráfico y Comunicador Visual", company: "Branding y comunicación visual", period: "Trayectoria profesional", type: "Freelance", desc: "Más de diez años trabajando con jerarquía visual, tipografía, composición y consistencia de marca en distintos contextos. Esta trayectoria constituye la base visual que actualmente aplico al diseño de interfaces." },
-  { n: "03", role: "Comunicación visual para seguridad industrial", company: "Teck Quebrada Blanca", period: "Colaboración puntual", type: "Habilidad transferible", desc: "Trabajé con profesionales de seguridad para transformar información técnica sobre incidentes y prevención en piezas visuales claras, alineadas con lineamientos corporativos. Por confidencialidad no puedo publicar esas piezas; la experiencia fortaleció mi capacidad para comprender información compleja, colaborar con especialistas y comunicarla de forma visual y precisa." },
-  { n: "04", role: "Técnico Topógrafo", company: "Medición y datos territoriales", period: "2015 — 2017", type: "Complementario", desc: "Experiencia en medición, representación de información territorial y trabajo con datos de precisión, fortaleciendo una metodología rigurosa y atención al detalle." },
+  { n: "01", role: "Diseñador UX/UI independiente", company: "Proyecto con cliente y exploraciones propias", period: "2023 — Presente", type: "Independiente", desc: "Converso con el cliente, ordeno lo que necesita, dibujo los flujos y diseño las pantallas. Cuando sirve para decidir, armo un prototipo que funciona para probarlo con él." },
+  { n: "02", role: "Diseñador gráfico", company: "Marcas, piezas impresas, redes y video", period: "Más de 10 años", type: "Freelance", desc: "Logos, manuales de marca, piezas para redes, video y material impreso. De ahí viene mi ojo para la tipografía, el orden y el detalle, que hoy llevo a las interfaces." },
+  { n: "03", role: "Diseñador gráfico en faena minera", company: "Publisafe · Proyecto Teck Quebrada Blanca", period: "2022 — 2023", type: "Minería", desc: "Junto al equipo de seguridad convertía informes de incidentes y reglas de prevención en señalética y piezas que se entendieran de un vistazo. Esas piezas son confidenciales, por eso no las muestro aquí." },
+  { n: "04", role: "Topógrafo", company: "Geodata Andina, Topovía y Axioma", period: "2015 — 2021", type: "Complementario", desc: "Levantamientos en terreno y planos para obras civiles y loteos. Me dejó la costumbre de medir dos veces y revisar cada dato antes de entregar." },
 ];
 
 function Experience() {
@@ -1732,6 +1798,77 @@ const CONTACTO_CORREO = "patricio.gsj@gmail.com";
 /** Cuántas líneas ocupa el mensaje en la carta del sobre (0 a 6). */
 const lineasCarta = (texto: string) => Math.min(6, Math.ceil(texto.trim().length / 30));
 
+/** Ventana que confirma el envío: fondo oscuro sobre la página y una tarjeta al centro. */
+function AvisoEnviado({ canal, onClose }: { canal: "correo" | "whatsapp"; onClose: () => void }) {
+  const cerrarRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    cerrarRef.current?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
+  }, [onClose]);
+
+  const titulo = canal === "correo" ? "¡Mensaje enviado!" : "¡Listo para enviar!";
+  const texto =
+    canal === "correo"
+      ? "Tu mensaje ya llegó a mi correo. Te respondo lo antes posible, normalmente el mismo día."
+      : "Se abrió WhatsApp con tu mensaje escrito. Solo falta que toques Enviar allá.";
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-foreground/70 backdrop-blur-sm px-6"
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="aviso-enviado-titulo"
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12 }}
+        transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md bg-background border border-foreground px-8 py-10 md:px-10 md:py-12 text-center"
+      >
+        <span aria-hidden className="mx-auto mb-7 flex h-14 w-14 items-center justify-center bg-foreground text-background">
+          <Check size={26} strokeWidth={2.5} />
+        </span>
+        <p className="font-['DM_Mono'] text-[11px] text-muted-foreground mb-3">
+          {canal === "correo" ? "Enviado por correo" : "Enviado a WhatsApp"}
+        </p>
+        <h3 id="aviso-enviado-titulo" className="font-['Syne'] font-800 uppercase tracking-tight text-foreground text-3xl md:text-4xl leading-none">
+          {titulo}
+        </h3>
+        <p className="font-['Manrope'] font-300 text-[15px] leading-[1.7] text-muted-foreground mt-5">{texto}</p>
+        <p className="font-['Manrope'] font-500 text-[13px] text-foreground mt-6">Gracias por escribir. — Patricio</p>
+        <button
+          ref={cerrarRef}
+          type="button"
+          onClick={onClose}
+          className="mt-8 inline-flex items-center justify-center gap-2 w-full font-['Manrope'] font-600 text-[13px] uppercase tracking-[0.12em] border border-foreground bg-foreground text-background px-6 py-4 hover:bg-transparent hover:text-foreground transition-[background-color,color] duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        >
+          Cerrar
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar aviso"
+          className="absolute top-3 right-3 p-2 text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground"
+        >
+          <X size={18} />
+        </button>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  );
+}
+
 function CTA() {
   const { ref, visible } = useInView(0.1);
   const sobreRef = useRef<HTMLIFrameElement>(null);
@@ -1741,6 +1878,7 @@ function CTA() {
   const [trampa, setTrampa] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [enviado, setEnviado] = useState<"correo" | "whatsapp" | null>(null);
 
   // El sobre vive en un iframe y expone set(líneas) y send().
   const sobre = () =>
@@ -1764,7 +1902,8 @@ function CTA() {
       sobre()?.send();
       window.open(`https://wa.me/${CONTACTO_WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
       setMensaje("");
-      setAviso("Tu mensaje quedó listo en WhatsApp.");
+      setAviso("");
+      setEnviado("whatsapp");
       return;
     }
     // Por correo: el mensaje llega directo a mi correo, sin abrir el programa de correo de la visita.
@@ -1786,7 +1925,8 @@ function CTA() {
       sobre()?.send();
       setMensaje("");
       setContacto("");
-      setAviso("¡Listo! Tu mensaje me llegó. Te respondo pronto.");
+      setAviso("");
+      setEnviado("correo");
     } catch (e) {
       setAviso(
         (e as Error).message === "limite"
@@ -1800,6 +1940,7 @@ function CTA() {
 
   return (
     <section id="contact" className="border-t border-border pt-16 pb-24 md:pt-20 md:pb-36">
+      <AnimatePresence>{enviado && <AvisoEnviado canal={enviado} onClose={() => setEnviado(null)} />}</AnimatePresence>
       <div
         ref={ref}
         className={`max-w-[1400px] mx-auto px-7 md:px-14 transition-[opacity,transform] duration-[800ms] ease-[ease] ${

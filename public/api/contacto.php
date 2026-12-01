@@ -14,7 +14,7 @@ function responder($codigo, $datos) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') responder(405, ['ok' => false, 'error' => 'metodo']);
 
 $config = @include __DIR__ . '/config.php';
-if (!is_array($config) || empty($config['resend_key'])) responder(500, ['ok' => false, 'error' => 'config']);
+if (!is_array($config)) $config = [];
 
 $entrada = json_decode(file_get_contents('php://input'), true);
 if (!is_array($entrada)) responder(400, ['ok' => false, 'error' => 'datos']);
@@ -37,9 +37,27 @@ if (count($envios) >= 5) responder(429, ['ok' => false, 'error' => 'limite']);
 $esCorreo = filter_var($contacto, FILTER_VALIDATE_EMAIL) !== false;
 $cuerpo = "Mensaje desde patgsj.cl\n\n" . $mensaje . "\n\n—\nResponder a: " . $contacto . "\nFecha: " . date('d-m-Y H:i');
 
+$destino = $config['destino'] ?? 'patricio.gsj@gmail.com';
+
+// Sin clave de Resend se envía con el correo del propio hosting (mail() de PHP).
+if (empty($config['resend_key'])) {
+    $cabeceras = [
+        'From: Portafolio patgsj.cl <no-responder@patgsj.cl>',
+        'Content-Type: text/plain; charset=UTF-8',
+        'X-Mailer: patgsj.cl',
+    ];
+    if ($esCorreo) $cabeceras[] = 'Reply-To: ' . str_replace(["\r", "\n"], '', $contacto);
+    $asunto = '=?UTF-8?B?' . base64_encode('Nuevo mensaje desde patgsj.cl') . '?=';
+    $enviado = @mail($destino, $asunto, $cuerpo, implode("\r\n", $cabeceras), '-fno-responder@patgsj.cl');
+    if (!$enviado) responder(502, ['ok' => false, 'error' => 'envio']);
+    $envios[] = $ahora;
+    @file_put_contents($registro, implode("\n", $envios));
+    responder(200, ['ok' => true]);
+}
+
 $correo = [
     'from' => 'Portafolio patgsj.cl <onboarding@resend.dev>',
-    'to' => [$config['destino'] ?? 'patricio.gsj@gmail.com'],
+    'to' => [$destino],
     'subject' => 'Nuevo mensaje desde patgsj.cl',
     'text' => $cuerpo,
 ];
