@@ -1612,7 +1612,7 @@ function About() {
               <div className="space-y-6 max-w-xl">
                 <p className="font-['Syne'] font-700 text-lg uppercase tracking-tight text-muted-foreground pb-6 border-b border-border">Patricio Gustavo Soto Jofré</p>
                 <p className="font-['Manrope'] font-normal text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.4] text-foreground">
-                  Soy diseñador gráfico hace más de diez años. Desde 2023 diseño interfaces y productos digitales.
+                  Soy diseñador gráfico. Desde 2023 diseño interfaces y productos digitales.
                 </p>
                 <p className="font-['Manrope'] font-300 text-[15px] leading-[1.8] text-muted-foreground">
                   Lo que mejor hago es ordenar: tomo lo que un negocio necesita y lo convierto en pantallas que se entienden sin explicación. Hice un diplomado en diseño de productos UX/UI y estudio Ingeniería en Informática, así que hablo el idioma de quien programa. Ahora estoy aprendiendo más de pruebas con usuarios, accesibilidad y sistemas de diseño.
@@ -1724,7 +1724,7 @@ function About() {
 // ─── Experience ───────────────────────────────────────────────────────────────
 const EXP_DATA = [
   { n: "01", role: "Diseñador UX/UI independiente", company: "Proyecto con cliente y exploraciones propias", period: "2023 — Presente", type: "Independiente", desc: "Converso con el cliente, ordeno lo que necesita, dibujo los flujos y diseño las pantallas. Cuando sirve para decidir, armo un prototipo que funciona para probarlo con él." },
-  { n: "02", role: "Diseñador gráfico", company: "Marcas, piezas impresas, redes y video", period: "Más de 10 años", type: "Freelance", desc: "Logos, manuales de marca, piezas para redes, video y material impreso. De ahí viene mi ojo para la tipografía, el orden y el detalle, que hoy llevo a las interfaces." },
+  { n: "02", role: "Diseñador gráfico", company: "Marcas, piezas impresas, redes y video", period: "Antes de 2023", type: "Freelance", desc: "Logos, manuales de marca, piezas para redes, video y material impreso. De ahí viene mi ojo para la tipografía, el orden y el detalle, que hoy llevo a las interfaces." },
   { n: "03", role: "Diseñador gráfico en faena minera", company: "Publisafe · Proyecto Teck Quebrada Blanca", period: "2022 — 2023", type: "Minería", desc: "Junto al equipo de seguridad convertía informes de incidentes y reglas de prevención en señalética y piezas que se entendieran de un vistazo. Esas piezas son confidenciales, por eso no las muestro aquí." },
   { n: "04", role: "Topógrafo", company: "Geodata Andina, Topovía y Axioma", period: "2015 — 2021", type: "Complementario", desc: "Levantamientos en terreno y planos para obras civiles y loteos. Me dejó la costumbre de medir dos veces y revisar cada dato antes de entregar." },
 ];
